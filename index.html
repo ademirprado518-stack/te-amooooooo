@@ -398,7 +398,7 @@
                         Quiero que sepas que te amo y no me da miedo decírtelo. No me da miedo sentirlo porque lo que despertaste en mí es algo que pensé que nunca iba a volver a sentir. Le das vida a mi propia vida, me motivas, me inspiras y me apoyas en todo. Eres hermosa por fuera, pero lo que más me enamora es lo linda que eres por dentro: amable, cariñosa, detallista, y serás una mujer increíble en todos los sentidos.<br><br>
                         Contigo encontré paz, contigo encontré compañía, encontré cariño de verdad. Contigo encontré ese abrazo que se siente como un hogar, esas miradas que me dicen más que mil palabras y esos momentos que quisiera congelar para siempre. Tú haces que mis días sean mejores y que mis sueños tengan sentido.<br><br>
                         Me encantas que seas tú, simplemente tú, con tus locuras, con tus detalles, tu sonrisa y esencia tan hermosa. Vamos por mucho más mi princesa. Te amo demasiado mami, gracias por existir, gracias por llegar a mi vida y gracias por hacerla tan increíble. Eres lo mejor que me ha pasado.<br><br>
-                        <strong>¡Felices 6 meses, mi niña hermosa! 🤍🥰</strong>
+                        <strong>¡Felices 5 meses, mi niña hermosa! 🤍🥰</strong>
                     </p>
                 </div>
 
@@ -492,7 +492,7 @@ function iniciarCuenta(){
 zonaHuella.addEventListener("click", iniciarCuenta);
 zonaHuella.addEventListener("touchend", e => {e.preventDefault(); iniciarCuenta();}, {passive:false});
 
-// ARRASTRAR LLAVE
+// ARRASTRAR LLAVE Y QUE SUENE LA MÚSICA AL ABRIR
 let arrastrando = false, offsetX, offsetY;
 llave.addEventListener("mousedown", e=>{arrastrando=true; offsetX=e.clientX-llave.getBoundingClientRect().left; offsetY=e.clientY-llave.getBoundingClientRect().top;});
 llave.addEventListener("touchstart", e=>{e.preventDefault(); arrastrando=true; const t=e.touches[0]; offsetX=t.clientX-llave.getBoundingClientRect().left; offsetY=t.clientY-llave.getBoundingClientRect().top;}, {passive:false});
@@ -505,9 +505,26 @@ function soltar(){
     if(!arrastrando)return; arrastrando=false;
     const r1=llave.getBoundingClientRect(), r2=candado.getBoundingClientRect();
     if(r1.left<r2.right+60 && r1.right>r2.left-60 && r1.top<r2.bottom+60 && r1.bottom>r2.top-60){
-        candado.textContent="🔓"; llave.style.transform="scale(0) rotate(360deg)";
-        setTimeout(()=>{pantallaCerrado.style.opacity="0"; setTimeout(()=>{pantallaCerrado.style.display="none"; zonaContenido.classList.add("activo"); document.body.style.background="#1a1a2e"; audio.play().catch(()=>{}); botonMusica.textContent="⏸";},600);},400);
-    }else{llave.style.left=""; llave.style.top="";}
+        candado.textContent="🔓"; 
+        llave.style.transform="scale(0) rotate(360deg)";
+        setTimeout(()=>{
+            pantallaCerrado.style.opacity="0";
+            setTimeout(()=>{
+                pantallaCerrado.style.display="none";
+                zonaContenido.classList.add("activo");
+                document.body.style.background="#1a1a2e";
+                // 🔊 AHORA INTENTA REPRODUCIR EN CUANTO SE ABRE
+                audio.play().then(()=>{
+                    botonMusica.textContent="⏸";
+                }).catch(()=>{
+                    botonMusica.textContent="▶";
+                });
+            },600);
+        },400);
+    }else{
+        llave.style.left=""; 
+        llave.style.top="";
+    }
 }
 
 // PÁGINAS Y MÚSICA
