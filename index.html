@@ -1,0 +1,539 @@
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para ti - Te Amo</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family: 'Segoe UI', Roboto, Arial, sans-serif;}
+        body{ 
+            background: #ff69b4; 
+            min-height:100vh; 
+            transition: background 0.5s ease; 
+            touch-action: manipulation;
+            -webkit-user-select: none;
+            user-select: none;
+            overflow-x: hidden;
+        }
+
+        /* === CORAZONES === */
+        .corazon {
+            position: fixed;
+            top: -50px;
+            font-size: 22px;
+            color: #ff477e;
+            animation: caer 5s linear infinite;
+            z-index: 1;
+            opacity: 0.6;
+        }
+        @keyframes caer {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* === PANTALLA DE INICIO === */
+        #pantalla-huella{
+            position:fixed;
+            top:0;left:0;
+            width:100%;height:100%;
+            background: linear-gradient(to bottom, #ff1493 0%, #ff69b4 45%, #ffffff 45%, #ffffff 100%);
+            z-index:9999;
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            justify-content:center;
+            transition: opacity 0.8s ease;
+            cursor:pointer;
+        }
+        .titulo-huella{
+            font-size:2.2rem;
+            color:#8b0000;
+            font-weight:700;
+            margin-bottom: 2rem;
+            letter-spacing: 1px;
+            text-align:center;
+            padding:0 15px;
+        }
+        .contenedor-huella{
+            position:relative;
+            width:190px;height:190px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+        }
+        .circulo-exterior{
+            width:100%;height:100%;
+            border: 3px solid #ff477e;
+            border-radius:50%;
+            animation: pulso 2s ease-in-out infinite;
+            position:absolute;
+            top:0;left:0;
+        }
+        .barra-progreso{
+            position:absolute;
+            top:0;left:0;
+            width:100%;height:100%;
+            border-radius:50%;
+            border: 3px solid transparent;
+            border-top-color: #ff477e;
+            transform: rotate(-90deg);
+            opacity:0;
+            transition: opacity 0.1s linear;
+        }
+        .emoji-pulsar{
+            font-size:5rem;
+            opacity:0.95;
+            transition: all 0.2s ease;
+            z-index:2;
+        }
+        .emoji-pulsar.activa{opacity:1; transform:scale(1.1);}
+        @keyframes pulso{
+            0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,71,126,0.35);}
+            50%{transform:scale(1.04);box-shadow:0 0 25px 12px rgba(255,71,126,0.1);}
+        }
+        .aviso-accion{
+            margin-top: 1.5rem;
+            color:#8b0000;
+            font-size: 1.2rem;
+            font-weight:bold;
+            text-align:center;
+            padding:0 20px;
+        }
+        .aviso-espera{
+            margin-top: 0.5rem;
+            color:#8b0000;
+            font-size: 1.05rem;
+            opacity:0.85;
+            text-align:center;
+        }
+
+        /* === PANTALLA LLAVE === */
+        #pantalla-cerrado{
+            position:fixed;
+            top:0;left:0;
+            width:100%;height:100%;
+            background: #1a1a2e;
+            z-index:9998;
+            display:none;
+            align-items:center;
+            justify-content:center;
+            opacity:0;
+            transition: opacity 0.8s ease;
+        }
+        #pantalla-cerrado.activo{display:flex; opacity:1;}
+        .libro-cerrado{
+            position:relative;
+            width:300px;
+            height:400px;
+            background: #8b0000;
+            border-radius: 8px 16px 16px 8px;
+            box-shadow: -5px 8px 20px rgba(0,0,0,0.4);
+            display:flex;
+            align-items:center;
+            justify-content:center;
+        }
+        .candado{
+            font-size:4.5rem;
+            color:#ffd700;
+            z-index:2;
+            filter: drop-shadow(0 0 10px rgba(255,215,0,0.7));
+        }
+        .llave{
+            position:absolute;
+            top:20px;
+            right:20px;
+            font-size:4rem;
+            cursor:grab;
+            z-index:10;
+            filter: drop-shadow(0 0 10px rgba(255,215,0,0.8));
+            transition: transform 0.1s ease;
+            touch-action: none;
+        }
+        .llave:active{transform:scale(1.15);}
+        .texto-llave{
+            position:absolute;
+            bottom:50px;
+            color:#ffd700;
+            font-size:1.2rem;
+            text-align:center;
+            opacity:0.95;
+            font-weight:bold;
+            padding:0 1.5rem;
+        }
+
+        /* === CONTENIDO - ADAPTADO A CELULAR === */
+        .zona-contenido{
+            display:none;
+            flex-direction:column;
+            align-items:center;
+            gap:1.5rem;
+            width:100%;
+            max-width:550px;
+            margin:2rem auto;
+            opacity:0;
+            transition: opacity 1s ease;
+            padding:0 1rem;
+            position:relative;
+            z-index:2;
+        }
+        .zona-contenido.activo{display:flex; opacity:1; animation: entrada 1.2s ease-out;}
+        @keyframes entrada{
+            from{transform: translateY(40px); opacity:0;}
+            to{transform: translateY(0); opacity:1;}
+        }
+        .texto-navegacion{
+            text-align:center;
+            color:#ff477e;
+            font-size:1.2rem;
+            font-weight:bold;
+        }
+        .contenedor-libro{
+            width:100%;
+        }
+        .libro{
+            width:100%;
+            display:flex;
+            flex-direction:column;
+        }
+        .pagina{
+            width:100%;
+            background:#fff;
+            box-shadow: 0 0 20px rgba(0,0,0,0.15);
+            padding:1.5rem;
+            display:none;
+            flex-direction:column;
+            align-items:center;
+            gap:1.2rem;
+            border-radius:15px;
+            overflow-y:auto;
+        }
+        .pagina.activa{display:flex;}
+        .video-libro{
+            width:100%;
+            max-height:320px;
+            border-radius:12px;
+            object-fit:cover;
+        }
+        .foto-pagina{
+            width:100%;
+            max-height:340px;
+            object-fit:cover;
+            border-radius:12px;
+            border: 3px solid #ff477e;
+        }
+        .emoji-decoracion{
+            font-size:2.3rem;
+        }
+        .ramo{
+            font-size:2.6rem;
+            opacity:0.8;
+        }
+        /* LETRA NORMAL, CLARA Y GRANDE */
+        .mensaje-carta{
+            font-size:1.15rem;
+            line-height:1.7;
+            color:#222;
+            text-align:center;
+            width:100%;
+            font-weight:500;
+        }
+        .botones-paginas{
+            display:flex;
+            gap:1.5rem;
+            margin-top:1rem;
+            flex-wrap:wrap;
+            justify-content:center;
+        }
+        .btn-pag{
+            padding:0.7rem 1.8rem;
+            border:none;
+            border-radius:10px;
+            background:#ff477e;
+            color:white;
+            font-size:1.1rem;
+            cursor:pointer;
+            transition:all 0.2s ease;
+            font-weight:600;
+        }
+        .btn-pag:disabled{opacity:0.4; cursor:not-allowed;}
+        .btn-pag:hover:not(:disabled){background:#ff1493; transform:scale(1.05);}
+
+        /* === REPRODUCTOR === */
+        .reproductor-personalizado{
+            background:rgba(255,255,255,0.15);
+            backdrop-filter:blur(10px);
+            border-radius:16px;
+            padding:1rem 1.5rem;
+            display:flex;
+            align-items:center;
+            gap:1.2rem;
+            flex-wrap:wrap;
+            justify-content:center;
+        }
+        .portada-cancion{
+            width:55px;
+            height:55px;
+            border-radius:10px;
+            object-fit:cover;
+        }
+        .info-cancion{
+            display:flex;
+            flex-direction:column;
+            gap:0.2rem;
+        }
+        .titulo-cancion{
+            color:white;
+            font-size:1.1rem;
+            font-weight:bold;
+        }
+        .artista-cancion{
+            color:white;
+            font-size:0.95rem;
+            opacity:0.75;
+        }
+        .boton-reproducir{
+            width:55px;height:55px;
+            border:none;
+            border-radius:50%;
+            background:#ff477e;
+            color:white;
+            font-size:1.5rem;
+            cursor:pointer;
+            transition:transform 0.2s ease;
+        }
+        .boton-reproducir:hover{transform:scale(1.08);}
+    </style>
+</head>
+<body>
+    <!-- CORAZONES -->
+    <script>
+        for(let i=0; i<30; i++){
+            let c = document.createElement('div');
+            c.className = 'corazon';
+            c.innerHTML = '❤️';
+            c.style.left = Math.random()*100 + 'vw';
+            c.style.animationDelay = Math.random()*5 + 's';
+            c.style.animationDuration = (Math.random()*3 + 4) + 's';
+            document.body.appendChild(c);
+        }
+    </script>
+
+    <!-- INICIO -->
+    <div id="pantalla-huella">
+        <h1 class="titulo-huella">Para ti - Te Amo</h1>
+        <div class="contenedor-huella" id="zona-huella">
+            <div class="circulo-exterior"></div>
+            <div class="barra-progreso" id="progreso"></div>
+            <div class="emoji-pulsar" id="emoji-pulsar">👆</div>
+        </div>
+        <p class="aviso-accion">👉 Toca UNA SOLA VEZ aquí</p>
+        <p class="aviso-espera" id="texto-espera">y espera 10 segundos ❤️</p>
+    </div>
+
+    <!-- LLAVE -->
+    <div id="pantalla-cerrado">
+        <div class="libro-cerrado">
+            <div class="candado" id="candado">🔒</div>
+        </div>
+        <div class="llave" id="llave">🔑</div>
+        <p class="texto-llave">Arrastra la llave hasta el candado ✨</p>
+    </div>
+
+    <!-- LIBRO - UNA SOLA COLUMNA PARA CELULAR -->
+    <div class="zona-contenido" id="zona-contenido">
+        <p class="texto-navegacion">📖 Pasa las páginas con los botones ❤️</p>
+        
+        <div class="contenedor-libro">
+            <div class="libro">
+                <!-- PÁGINA 1 -->
+                <div class="pagina activa" data-pag="1">
+                    <div class="emoji-decoracion">🥰</div>
+                    <video src="video/video de mi plebe.mp4" class="video-libro" autoplay loop muted playsinline></video>
+                    <div class="ramo">💐</div>
+                    <p class="mensaje-carta">
+                        Ay mi niña 🥰, gracias por cambiar mi vida y hacerla más feliz ✨. Me has hecho el niño más feliz del mundo 🌎💖. Gracias por aparecer en mi vida 🥹; eres mi niña hermosa, linda, preciosa 💖💗💓. Te amo infinitamente ♾️❤️. Contigo quiero todo 🤍, no quiero a nadie más en mi vida 🚫; solo quiero que seamos tú y yo 👩‍❤️‍👨. Nunca te vayas de mi vida 🥺, porque sin ti no soy nada 🥀. Te amo infinito ♾️❤️. No te vayas nunca de mi vida 🥺, quiero que estés conmigo toda mi vida 👩‍❤️‍💋‍👨
+                    </p>
+                </div>
+
+                <!-- PÁGINA 2 -->
+                <div class="pagina" data-pag="2">
+                    <div class="emoji-decoracion">💞</div>
+                    <img src="img/bañada.jpeg" class="foto-pagina" alt="Foto">
+                    <p class="mensaje-carta">
+                        💓💓💓 Se siente tan bien estar contigo que podría jurar que es mi parte favorita de la vida. Cuando estoy contigo el mundo alrededor me deja de importar y solo somos tú y yo, no importa lo que pase; en ese momento solo somos tú y yo. Amo cuando estoy cerca tuyo y puedo sentirte, me transmites tranquilidad y paz. No sabes lo mucho que te amo, gracias por corresponder ese amor. Tengo ganas de quedarme toda la vida contigo, porque me haces más feliz. Me gusta estar contigo, me gusta saber de ti, me gusta todo lo que tiene que ver contigo; es como si necesitara de ti siempre. No sabes lo bien que se siente saber que te tengo en mi vida, y por nada del mundo planeo perderte. Me haces muy bien, quiero y tengo planes a futuro pero contigo. Ya no necesito a nadie más, porque contigo lo tengo todo 💓💓💓
+                    </p>
+                </div>
+
+                <!-- PÁGINA 3 -->
+                <div class="pagina" data-pag="3">
+                    <div class="ramo">💝</div>
+                    <img src="img/blusa asul.jpeg" class="foto-pagina" alt="Foto">
+                    <p class="mensaje-carta">
+                        MI VIDA AY TANTAS COSAS BONITAS QUE DECIRTE...🥺❤️‍🩹🖇️<br><br>
+                        Me siento la persona más feliz al tenerte a mi lado 👩‍❤️‍👨💕 prometo hacerte muy feliz todos los días hasta que el destino lo permita.💫🥺 Sabés, en tan poco tiempo tú te convertiste en la persona más importante en mi vida,💗😍 una persona que considero indispensable para mí,❤️🥺 créeme que en este momento lo último que quiero es que me hagas falta,🥺👩‍❤️‍👨 eres la persona que siempre quise tener en mi vida,❤️‍🩹🖇️ te amo mi amor a pesar de las peleas,🥺 confusiones, malos entendidos y mil cosas más 🥺💌 sigues causándome esa misma felicidad 💕🥰 que causaste el mismo día que te conocí😍 jamás creí llegar a amarte tanto 👩‍❤️‍👨💘 me enseñaste tantas cosas y una de ellas es amar con todo mi ser👩‍❤️‍👨❤️😘<br><br>
+                        Solo con esa voz y esa sonrisa😊 causaste ese sentimiento,🥰💖 esa sonrisa que muero por verla otra vez y me hace sentir más feliz🥰💘 por haberte encontrado en mi camino cuando me sentía fatal, ahí estuviste con esa sonrisa🥰 tan hermosa como tú👩‍❤️‍👨🥰<br><br>
+                        Mi amor tú personalidad es única como tú forma de ser. Me has preguntado si me quiero quedar contigo👩‍❤️‍👨🥰 no puedo pensarlo mucho porque claro que quiero hacerlo. Quizás ahora estemos muy jóvenes para jurarnos, quizás nos falta mucho por vivir💕🥺 pero te lo digo ahora y te lo diré siempre: quiero quedarme contigo,👩‍❤️‍👨🖇️ no quiero otros amores, no quiero otra sonrisa más que la tuya🥺 no quiero otros brazos más que los tuyos, no quiero tomar otras manos más que las tuyas 💗🥰 solo quiero quedarme contigo👩‍❤️‍👨💗🥺 porque me haces muy feliz 🥰 porque nuestra conexión está muy clavada,👩‍❤️‍👨❤️🖇️ nos complementamos tan perfecto que me da miedo perderte,🥺 eres mi felicidad.<br><br>
+                        Te amo desde el primer momento 🧸♥️ hasta mi último suspiro ✨ te pido que no pienses que te voy a fallar o que voy a cambiarte, lo único que quiero es que estemos juntos 🫂🥺 hacerte feliz, valorarte día a día y demostrarte cuanto te amo ♥️👑 tengo la necesidad de decirte que a pesar de todo lo que hemos pasado siempre te amaré ♥️ yo sigo siendo el amor desenfrenado por ti y por tu manera de ser. Y sin importar lo que pase hoy o mañana, quiero que sepas que te amoooo
+                    </p>
+                </div>
+
+                <!-- PÁGINA 4 -->
+                <div class="pagina" data-pag="4">
+                    <div class="emoji-decoracion">💌</div>
+                    <img src="img/blusa negra.jpeg" class="foto-pagina" alt="Foto">
+                    <p class="mensaje-carta">
+                        Dicen que las personas llegan a nuestras vidas para enseñarnos algo y usted me ha enseñado a amar mucho, porque yo la amo mucho mi amor ❤️‍🩹.<br><br>
+                        Perdón por las veces que nos molestábamos ambos, pero yo sí veo una vida con usted. Yo quiero que sea mi único y último amor. Discúlpeme por todo mi niña, yo también hice cosas malas, pero qué lindo fue encajar tan bien con usted. Desde el día que nos conocimos hubo una conexión tan especial que no creo volver a encontrar, y tampoco quiero. Yo la amo mucho 🥺❤️‍🩹.<br><br>
+                        Sé que mis actitudes son malas pero yo la quiero mucho y lo he demostrado; bueno, en esto sí lo he arruinado, pero en otras veces lo he demostrado desde lo profundo de mi corazón. Estemos juntos mi niña, no dejemos que las discusiones nos ganen 🥺❤️‍🩹. Las cosas que hemos pasado son recuerdos hermosos que nunca voy a olvidar. Usted es la niña de mis ojos y siempre lo será. Quizá haya millones de mujeres pero yo solo quiero estar con usted, yo solo quiero que sea usted.<br><br>
+                        Usted me ha enseñado a amar de una manera tan linda, porque mi brillo ya estaba apagado y usted lo volvió a hacer brillar. Por esa razón la amo muchísimo 🥺🫶🏻. Yo solo quiero lograr mis metas y le pido a Dios que usted nunca me deje y que también cumpla sus sueños para así luchar y poder estar juntos ❤️‍🩹🥺.<br><br>
+                        <strong>Att: su niño ❤️🥺</strong>
+                    </p>
+                </div>
+
+                <!-- PÁGINA 5 -->
+                <div class="pagina" data-pag="5">
+                    <div class="ramo">🌷</div>
+                    <img src="img/cachetona.jpeg" class="foto-pagina" alt="Foto">
+                    <p class="mensaje-carta">
+                        Mami, mi cachetoncita hermosa... A veces me quedo pensando en cómo, en tan poco tiempo, lograste convertirte en alguien tan importante para mí. Es increíble cómo llegaste a mi vida, sin ruido, sin prisa, y aún así llenaste cada espacio con tu luz, con tu ternura y con esa forma tan única que tienes de hacer que todo se sienta bien.<br><br>
+                        Quiero que sepas que te amo y no me da miedo decírtelo. No me da miedo sentirlo porque lo que despertaste en mí es algo que pensé que nunca iba a volver a sentir. Le das vida a mi propia vida, me motivas, me inspiras y me apoyas en todo. Eres hermosa por fuera, pero lo que más me enamora es lo linda que eres por dentro: amable, cariñosa, detallista, y serás una mujer increíble en todos los sentidos.<br><br>
+                        Contigo encontré paz, contigo encontré compañía, encontré cariño de verdad. Contigo encontré ese abrazo que se siente como un hogar, esas miradas que me dicen más que mil palabras y esos momentos que quisiera congelar para siempre. Tú haces que mis días sean mejores y que mis sueños tengan sentido.<br><br>
+                        Me encantas que seas tú, simplemente tú, con tus locuras, con tus detalles, tu sonrisa y esencia tan hermosa. Vamos por mucho más mi princesa. Te amo demasiado mami, gracias por existir, gracias por llegar a mi vida y gracias por hacerla tan increíble. Eres lo mejor que me ha pasado.<br><br>
+                        <strong>¡Felices 5 meses, mi niña hermosa! 🤍🥰</strong>
+                    </p>
+                </div>
+
+                <!-- PÁGINA 6 -->
+                <div class="pagina" data-pag="6">
+                    <div class="emoji-decoracion">💑</div>
+                    <img src="img/mi vida cel.jpeg" class="foto-pagina" alt="Foto">
+                    <p class="mensaje-carta">
+                        Quiero darte las gracias principalmente por llegar a mi vida. No sé si el destino te hizo llegar a mí o me hizo llegar a ti, pero eso no importa: lo importante es que nos unió y fue lo mejor que pudo haberme pasado. Llegaste a mi vida a traerme felicidad y gracias a ti encontré una razón para quedarme en este mundo 🌎.<br><br>
+                        También voy a aprovechar el momento para disculparme si en algún momento te hice daño o te hice sentir mal. Si fue así, ten por seguro que no volverá a pasar. Me di cuenta de la persona increíble e inteligente que eres. Gracias por apoyarme en todo, por ayudarme con mis problemas, gracias por escucharme y aguantar todas mis tonterías.<br><br>
+                        Tus palabras son mágicas: cada vez que las escucho o las leo me siento bien. Gracias por estar conmigo. Te amo mi vida ❤️🥰
+                    </p>
+                </div>
+
+                <!-- PÁGINA 7 -->
+                <div class="pagina" data-pag="7">
+                    <div class="ramo">✨</div>
+                    <img src="img/ojitos.jpeg" class="foto-pagina" alt="Foto">
+                    <p class="mensaje-carta">
+                        Ay mi vida, tienes unos ojitos hermosos que me hipnotizan 🤩✨. Ni las estrellas brillan más que tus ojos mi vida 🌟👀.<br><br>
+                        Mi debilidad siempre serán tus ojitos hermosos mi vida 🥺❤️. Tus ojos, esos hermosos ojos que me transmiten mil cosas 💫, esos ojos que con solo verlos me enamoro cada vez más 🥰, esos ojos que al mirarme de esa forma tan linda me hacen sentir la persona más especial del mundo 🥹.<br><br>
+                        Tus ojos hermosos que quiero ver todos los días de mi vida 🤍👀. Simplemente tus ojos hermosos ✨👀❤️.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="botones-paginas">
+            <button class="btn-pag" id="btn-anterior" disabled>⬅️ Anterior</button>
+            <span style="color:white; font-size:1.1rem;">Página <span id="num-pag">1</span> de 7</span>
+            <button class="btn-pag" id="btn-siguiente">Siguiente ➡️</button>
+        </div>
+
+        <div class="reproductor-personalizado">
+            <img src="img/ab67616d0000b273e51f7ad6fa3f27efe5732dc4.jpg" class="portada-cancion" id="portada-actual" alt="Portada">
+            <div class="info-cancion">
+                <div class="titulo-cancion" id="titulo-cancion">Sientes lo que siento</div>
+                <div class="artista-cancion" id="artista-cancion">Virlán García</div>
+            </div>
+            <button class="boton-reproducir" id="boton-musica">▶</button>
+        </div>
+
+        <audio id="audio-fondo" src="music/sientes_lo_que_siento_virlan_garcia_mp3_6496.mp3" preload="auto" loop>
+        <audio id="audio-final" src="music/ssstik.io_1784870408100.mp3" preload="auto" loop>
+    </div>
+
+<script>
+const pantallaHuella = document.getElementById("pantalla-huella");
+const pantallaCerrado = document.getElementById("pantalla-cerrado");
+const zonaContenido = document.getElementById("zona-contenido");
+const zonaHuella = document.getElementById("zona-huella");
+const emojiPulsar = document.getElementById("emoji-pulsar");
+const progreso = document.getElementById("progreso");
+const textoEspera = document.getElementById("texto-espera");
+const llave = document.getElementById("llave");
+const candado = document.getElementById("candado");
+const audio = document.getElementById("audio-fondo");
+const audioFinal = document.getElementById("audio-final");
+const botonMusica = document.getElementById("boton-musica");
+const btnAnterior = document.getElementById("btn-anterior");
+const btnSiguiente = document.getElementById("btn-siguiente");
+const numPag = document.getElementById("num-pag");
+const tituloCancion = document.getElementById("titulo-cancion");
+const artistaCancion = document.getElementById("artista-cancion");
+
+let yaInicio = false;
+let temporizador;
+let paginaActual = 1;
+const totalPaginas = 7;
+let usandoPrimeraCancion = true;
+
+// INICIO
+function iniciarCuenta(){
+    if(yaInicio) return;
+    yaInicio = true;
+    emojiPulsar.classList.add("activa");
+    progreso.style.opacity = "1";
+    progreso.style.transition = "transform 10s linear";
+    progreso.style.transform = "rotate(270deg)";
+    textoEspera.textContent = "⏳ Cargando... ❤️";
+
+    temporizador = setTimeout(() => {
+        pantallaHuella.style.opacity = "0";
+        setTimeout(() => {
+            pantallaHuella.style.display = "none";
+            pantallaCerrado.classList.add("activo");
+        }, 800);
+    }, 10000);
+}
+
+zonaHuella.addEventListener("click", iniciarCuenta);
+zonaHuella.addEventListener("touchend", e => {e.preventDefault(); iniciarCuenta();}, {passive:false});
+
+// ARRASTRAR LLAVE
+let arrastrando = false, offsetX, offsetY;
+llave.addEventListener("mousedown", e=>{arrastrando=true; offsetX=e.clientX-llave.getBoundingClientRect().left; offsetY=e.clientY-llave.getBoundingClientRect().top;});
+llave.addEventListener("touchstart", e=>{e.preventDefault(); arrastrando=true; const t=e.touches[0]; offsetX=t.clientX-llave.getBoundingClientRect().left; offsetY=t.clientY-llave.getBoundingClientRect().top;}, {passive:false});
+document.addEventListener("mousemove", e=>{if(!arrastrando)return; llave.style.left=(e.clientX-offsetX)+"px"; llave.style.top=(e.clientY-offsetY)+"px";});
+document.addEventListener("touchmove", e=>{if(!arrastrando)return; e.preventDefault(); const t=e.touches[0]; llave.style.left=(t.clientX-offsetX)+"px"; llave.style.top=(t.clientY-offsetY)+"px";}, {passive:false});
+document.addEventListener("mouseup", soltar);
+document.addEventListener("touchend", soltar);
+
+function soltar(){
+    if(!arrastrando)return; arrastrando=false;
+    const r1=llave.getBoundingClientRect(), r2=candado.getBoundingClientRect();
+    if(r1.left<r2.right+60 && r1.right>r2.left-60 && r1.top<r2.bottom+60 && r1.bottom>r2.top-60){
+        candado.textContent="🔓"; llave.style.transform="scale(0) rotate(360deg)";
+        setTimeout(()=>{pantallaCerrado.style.opacity="0"; setTimeout(()=>{pantallaCerrado.style.display="none"; zonaContenido.classList.add("activo"); document.body.style.background="#1a1a2e"; audio.play().catch(()=>{}); botonMusica.textContent="⏸";},600);},400);
+    }else{llave.style.left=""; llave.style.top="";}
+}
+
+// PÁGINAS Y MÚSICA
+function actualizar(){
+    document.querySelectorAll(".pagina").forEach(p=>p.classList.remove("activa"));
+    document.querySelectorAll(`[data-pag="${paginaActual}"]`).forEach(p=>p.classList.add("activa"));
+    numPag.textContent=paginaActual;
+    btnAnterior.disabled=paginaActual===1;
+    btnSiguiente.disabled=paginaActual===totalPaginas;
+
+    if(paginaActual===totalPaginas && usandoPrimeraCancion){
+        audio.pause(); audioFinal.play().catch(()=>{}); usandoPrimeraCancion=false;
+        tituloCancion.textContent="Asquerosamente Rico"; artistaCancion.textContent="Oscar Maydon y Peso Pluma";
+    }else if(paginaActual<totalPaginas && !usandoPrimeraCancion){
+        audioFinal.pause(); audio.play().catch(()=>{}); usandoPrimeraCancion=true;
+        tituloCancion.textContent="Sientes lo que siento"; artistaCancion.textContent="Virlán García";
+    }
+}
+
+btnAnterior.addEventListener("click",()=>{if(paginaActual>1){paginaActual--; actualizar();}});
+btnSiguiente.addEventListener("click",()=>{if(paginaActual<totalPaginas){paginaActual++; actualizar();}});
+botonMusica.addEventListener("click",()=>{
+    const a=usandoPrimeraCancion?audio:audioFinal;
+    a.paused?a.play():a.pause();
+    botonMusica.textContent=a.paused?"▶":"⏸";
+});
+</script>
+</body>
+</html>
